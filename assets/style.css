@@ -1,7 +1,183 @@
-body { background: #f5f7fa; }
-.navbar-brand { letter-spacing: .2px; }
-.card { border: 0; border-radius: .75rem; }
-.card-header { padding: 1rem 1.1rem; border-bottom: 1px solid #edf0f3; border-radius: .75rem .75rem 0 0 !important; }
-.card-body { padding: 1.1rem; }
-.table th { font-size: .82rem; color: #5b6572; font-weight: 600; white-space: nowrap; }
-.table td { font-size: .92rem; }
+:root {
+    --fw-red: #a30000;
+    --fw-red-dark: #6e0000;
+    --bg: #e8e8e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: #333;
+}
+
+a { color: var(--fw-red); text-decoration: none; }
+a:hover { color: var(--fw-red-dark); text-decoration: underline; }
+
+.topbar {
+    background: var(--fw-red);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 28px;
+}
+
+.topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.topbar .brand .icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+
+.topbar nav a {
+    color: #fff;
+    margin-left: 18px;
+    font-size: 13px;
+    opacity: .9;
+}
+.topbar nav a:hover { opacity: 1; text-decoration: underline; }
+
+.container {
+    max-width: 1000px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+.card h1, .card h2 {
+    margin-top: 0;
+    color: #333;
+}
+
+.login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-box {
+    display: flex;
+    width: min(760px, 100%);
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    border: 1px solid #d0d0d0;
+}
+
+.login-side {
+    flex: 1;
+    background: #f4f4f4;
+    border-right: 1px solid #d9d9d9;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.login-side .badge {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--fw-red); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+}
+
+.login-form {
+    flex: 1.2;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #555; }
+
+input[type=text], input[type=password], input[type=date], input[type=number], textarea, select {
+    padding: 9px 10px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+    border-radius: 2px;
+    font-family: inherit;
+    width: 100%;
+}
+
+textarea { resize: vertical; min-height: 70px; }
+
+button, .btn {
+    background: var(--fw-red);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-block;
+}
+button:hover, .btn:hover { background: var(--fw-red-dark); }
+
+.btn-secondary {
+    background: #777;
+}
+.btn-secondary:hover { background: #555; }
+
+.btn-danger { background: #8a1f1f; }
+.btn-danger:hover { background: #5e1414; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e3e3e3;
+}
+th {
+    background: #f4f4f4;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #666;
+}
+
+.alert {
+    padding: 10px 14px;
+    border-radius: 2px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+.alert-error { background: #fde2e2; color: #8a1f1f; border: 1px solid #f5b5b5; }
+.alert-success { background: #e3f3e0; color: #2e5c2a; border: 1px solid #b6dcae; }
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.role-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #eee;
+    color: #555;
+}
+.role-tag.admin { background: #f5d8d8; color: var(--fw-red-dark); }

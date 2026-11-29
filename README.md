@@ -1,48 +1,69 @@
-# VWS Loginverwaltung – PHP-Prototyp
+# Feuerwehrverwaltung – PHP-Anwendung
 
-Ein einfacher PHP-Prototyp mit CRUD-Funktionen und JSON-Datei statt Datenbank.
+Einfache PHP-Anwendung (ohne Framework) mit:
 
-## Enthaltene Funktionen
-- Einträge anzeigen
-- Einträge anlegen, bearbeiten und löschen
-- Suche über System, Benutzername, URL und Bemerkung
-- Responsive Oberfläche mit Bootstrap 5
-- Speicherung in `logins.json`
+- **Login/Logout** mit Sessions
+- **Benutzerverwaltung** (nur für Admins): Benutzer anlegen, bearbeiten, löschen, Rollen `admin` / `benutzer`
+- **Übungsberichte**: anlegen, bearbeiten, löschen, Liste ansehen (Datum, Thema, Ausbilder, Ort, Dauer, Teilnehmer, Bemerkungen)
+- **SQLite-Datenbank** (eine einzelne Datei unter `data/fdisk.sqlite`, wird beim ersten Aufruf automatisch angelegt)
 
-## Sicherheit
-Diese Anwendung hat absichtlich **keinen Login**. Wenn sie öffentlich im Internet erreichbar ist, kann grundsätzlich jeder Besucher Einträge lesen, anlegen, ändern oder löschen.
-- Keine echten Passwörter oder vertraulichen Zugangsdaten eintragen.
-- Vor produktiver Nutzung unbedingt Zugriffsschutz (z. B. Entra ID / App Service Authentication) ergänzen.
-- Die Anwendung ist ein Lern-/Funktionsprototyp, kein Passwortmanager.
+## Voraussetzungen
 
-## Lokal testen
-Voraussetzung: PHP 8.1 oder neuer.
+- PHP 8.0 oder neuer, mit aktivierter `pdo_sqlite`-Erweiterung (in den meisten PHP-Installationen standardmäßig dabei)
+- Kein separater Datenbankserver nötig
+
+## Starten (lokal zum Testen)
+
+Im Projektordner:
 
 ```bash
 php -S localhost:8000
 ```
 
-Dann `http://localhost:8000` öffnen.
+Dann im Browser `http://localhost:8000/login.php` öffnen.
 
-## Auf Azure App Service (Linux) deployen
-1. Dateien in dein GitHub-Repository kopieren.
-2. Commit auf den verbundenen Branch pushen.
-3. GitHub Actions veröffentlicht die Dateien.
-4. App-Service-URL öffnen.
+## Starten auf einem echten Webserver (Apache/Nginx + PHP)
 
-Standardmäßig verwendet die Anwendung unter Azure `/home/data` als Speicherort. Das `/home`-Verzeichnis ist bei App Service Linux für persistente App-Dateien vorgesehen. Optional kann die App-Einstellung `APP_STORAGE_PATH` gesetzt werden.
+1. Gesamten Ordner auf den Server kopieren.
+2. Sicherstellen, dass der Ordner `data/` für den Webserver-Benutzer **beschreibbar** ist (für die SQLite-Datenbankdatei), z. B.:
+   ```bash
+   chmod 775 data
+   ```
+3. Die Anwendung unter `login.php` aufrufen.
 
-## Projektstruktur
-```text
-.
-├── index.php
+## Erster Login
+
+Beim allerersten Aufruf wird automatisch ein Administrator angelegt:
+
+- Benutzername: `admin`
+- Passwort: `admin123`
+
+**Bitte dieses Passwort gleich nach dem ersten Login ändern** (Benutzer → admin bearbeiten → neues Passwort vergeben).
+
+## Dateistruktur
+
+```
+fdisk-app/
+├── config.php                 Datenbankverbindung + Tabellen-Erstinitialisierung
+├── login.php / logout.php     Anmeldung / Abmeldung
+├── index.php                  Liste der Übungsberichte (Startseite nach Login)
+├── bericht_formular.php       Übungsbericht anlegen/bearbeiten
+├── bericht_loeschen.php       Übungsbericht löschen
+├── benutzer.php               Benutzerliste (nur Admin)
+├── benutzer_formular.php      Benutzer anlegen/bearbeiten (nur Admin)
+├── benutzer_loeschen.php      Benutzer löschen (nur Admin)
+├── includes/
+│   ├── auth.php                Session-/Rechteprüfung
+│   ├── header.php               Seitenkopf + Navigation
+│   └── footer.php
 ├── assets/
-│   └── style.css
-├── data/
-│   └── .gitkeep
-├── .gitignore
-└── README.md
+│   └── style.css                Design im FDISK-Look (rot/weiß)
+└── data/
+    └── fdisk.sqlite              SQLite-Datenbank (wird automatisch erzeugt)
 ```
 
-## Hinweis zu Bootstrap
-Bootstrap CSS wird über jsDelivr geladen. Für einen Betrieb ohne externe CDN-Abhängigkeit kann Bootstrap lokal eingebunden werden.
+## Hinweise
+
+- Passwörter werden mit `password_hash()` / `password_verify()` sicher gespeichert (nie im Klartext).
+- Ein Admin kann sich nicht selbst löschen (Schutz vor versehentlichem Aussperren).
+- Das Design orientiert sich bewusst an der optischen Vorlage (rot/weiß, Feuerwehr-Thematik), ist aber eine eigenständige Nachbildung ohne Bezug zu den echten FDISK-Zugangsdaten oder -Systemen.
