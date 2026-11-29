@@ -1,8 +1,36 @@
 <?php
 // config.php — Datenbankverbindung und Erstinitialisierung
+//
+// Wichtig für Azure App Service: Der Code-Ordner (wwwroot) ist je nach
+// Deployment-Methode (z. B. "Run From Package") schreibgeschützt und wird
+// bei jedem Deployment neu überschrieben. Nutzdaten wie die SQLite-Datenbank
+// gehören deshalb in den persistenten, immer beschreibbaren Home-Bereich
+// (unter Linux: /home/data, unter Windows: %HOME%\data).
+//
+// Lokal (php -S, XAMPP, eigener Server) liegt HOME meist nicht gesetzt oder
+// zeigt woanders hin — dann wird automatisch auf den Projektordner zurückgefallen.
 
-$dbFile = __DIR__ . '/data/fdisk.sqlite';
+$homeDir = getenv('HOME');
+if ($homeDir && is_dir($homeDir)) {
+    $dataDir = rtrim($homeDir, '/\\') . '/data';
+} else {
+    $dataDir = __DIR__ . '/data';
+}
+
+if (!is_dir($dataDir)) {
+    @mkdir($dataDir, 0775, true);
+}
+
+$dbFile = $dataDir . '/fdisk.sqlite';
 $isNew = !file_exists($dbFile);
+
+if (!is_dir($dataDir) || !is_writable($dataDir)) {
+    die(
+        'Der Datenordner ist nicht beschreibbar: ' . htmlspecialchars($dataDir) . '. ' .
+        'Unter Azure App Service: sicherstellen, dass die App in den persistenten /home-Bereich schreiben darf ' .
+        '(Standard, außer bei bestimmten Container-/Netzwerk-Einschränkungen).'
+    );
+}
 
 try {
     $pdo = new PDO('sqlite:' . $dbFile);
