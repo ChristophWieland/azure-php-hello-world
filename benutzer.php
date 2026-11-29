@@ -38,10 +38,10 @@ require __DIR__ . '/includes/header.php';
                 <td><?= e($u['name']) ?></td>
                 <td><span class="role-tag <?= $u['role'] === 'admin' ? 'admin' : '' ?>"><?= e($u['role']) ?></span></td>
                 <td><?= e($u['created_at']) ?></td>
-                <td>
+                <td class="row-actions">
                     <a href="benutzer_formular.php?id=<?= (int)$u['id'] ?>">Bearbeiten</a>
                     <?php if ($u['id'] != current_user()['id']): ?>
-                        &nbsp;|&nbsp;
+                        <span class="sep">·</span>
                         <a href="benutzer_loeschen.php?id=<?= (int)$u['id'] ?>" onclick="return confirm('Diesen Benutzer wirklich löschen?')">Löschen</a>
                     <?php endif; ?>
                 </td>

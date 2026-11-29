@@ -50,9 +50,9 @@ require __DIR__ . '/includes/header.php';
                 <td><?= e($b['ort'] ?? '') ?></td>
                 <td><?= $b['dauer_minuten'] ? e($b['dauer_minuten']) . ' min' : '' ?></td>
                 <td><?= e($b['ersteller_name'] ?? '–') ?></td>
-                <td>
+                <td class="row-actions">
                     <a href="bericht_formular.php?id=<?= (int)$b['id'] ?>">Bearbeiten</a>
-                    &nbsp;|&nbsp;
+                    <span class="sep">·</span>
                     <a href="bericht_loeschen.php?id=<?= (int)$b['id'] ?>" onclick="return confirm('Diesen Übungsbericht wirklich löschen?')">Löschen</a>
                 </td>
             </tr>
