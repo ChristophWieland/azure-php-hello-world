@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="login-box">
         <div class="login-side">
             <div class="badge">🛡️</div>
-            <div class="title">NÖ Landesfeuerwehrverband</div>
+            <div class="title">Christophs FDISK 2.0</div>
             <div class="desc">
                 Elektronisches Verwaltungssystem für Mitglieder, Übungsberichte und Benutzerverwaltung.
             </div>
