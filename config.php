@@ -10,27 +10,44 @@
 // Lokal (php -S, XAMPP, eigener Server) liegt HOME meist nicht gesetzt oder
 // zeigt woanders hin — dann wird automatisch auf den Projektordner zurückgefallen.
 
-$homeDir = getenv('HOME');
-if ($homeDir && is_dir($homeDir)) {
-    $dataDir = rtrim($homeDir, '/\\') . '/data';
-} else {
-    $dataDir = __DIR__ . '/data';
+// Mehrere mögliche Speicherorte durchprobieren, anstatt uns blind auf die
+// Umgebungsvariable HOME zu verlassen — bei manchen Azure-Container-Setups
+// zeigt HOME nicht auf den persistenten Mount, sondern z. B. auf /var/www.
+// '/home' ist bei Azure App Service for Linux so gut wie immer der echte,
+// persistente Speicherbereich, unabhängig davon, was HOME sagt.
+$homeEnv = getenv('HOME');
+$candidates = array_unique(array_filter([
+    is_dir('/home') ? '/home/data' : null,
+    ($homeEnv && is_dir($homeEnv)) ? rtrim($homeEnv, '/\\') . '/data' : null,
+    __DIR__ . '/data',
+]));
+
+$dataDir = null;
+$attempted = [];
+
+foreach ($candidates as $candidate) {
+    $attempted[] = $candidate;
+    if (!is_dir($candidate)) {
+        @mkdir($candidate, 0775, true);
+    }
+    if (is_dir($candidate) && is_writable($candidate)) {
+        $dataDir = $candidate;
+        break;
+    }
 }
 
-if (!is_dir($dataDir)) {
-    @mkdir($dataDir, 0775, true);
+if ($dataDir === null) {
+    die(
+        'Kein beschreibbarer Datenordner gefunden. Versucht wurde: ' .
+        htmlspecialchars(implode(', ', $attempted)) . '. ' .
+        'Unter Azure App Service: im Kudu-Konsolenbereich (https://&lt;appname&gt;.scm.azurewebsites.net) prüfen, ' .
+        'ob /home beschreibbar ist, bzw. per App Setting WEBSITE_DATA_DIR einen alternativen, ' .
+        'beschreibbaren Pfad vorgeben (dann config.php entsprechend anpassen).'
+    );
 }
 
 $dbFile = $dataDir . '/fdisk.sqlite';
 $isNew = !file_exists($dbFile);
-
-if (!is_dir($dataDir) || !is_writable($dataDir)) {
-    die(
-        'Der Datenordner ist nicht beschreibbar: ' . htmlspecialchars($dataDir) . '. ' .
-        'Unter Azure App Service: sicherstellen, dass die App in den persistenten /home-Bereich schreiben darf ' .
-        '(Standard, außer bei bestimmten Container-/Netzwerk-Einschränkungen).'
-    );
-}
 
 try {
     $pdo = new PDO('sqlite:' . $dbFile);
